@@ -4,6 +4,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.components.sensor import (
     SensorEntity,
+    SensorStateClass,
 )
 
 from homeassistant.helpers.update_coordinator import (
@@ -116,7 +117,9 @@ class TarifEdfSensor(CoordinatorEntity, SensorEntity):
             model=contract_name,
         )
         if (unit_of_measurement is not None):
-            self._attr_unit_of_measurement = unit_of_measurement
+            self._attr_native_unit_of_measurement = unit_of_measurement
+            if unit_of_measurement.startswith('EUR'):
+                self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
     def native_value(self):
@@ -131,7 +134,6 @@ class TarifEdfSensor(CoordinatorEntity, SensorEntity):
         """Return the state attributes."""
         return {
             'updated_at': self.coordinator.last_update_success_time,
-            'unit_of_measurement': self._attr_unit_of_measurement,
         }
 
     @property
